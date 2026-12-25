@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#262422" />
+    <title>Cover Mixer</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="blank" data-view="setup">
+    <header>
+      <h1>Cover Mixer</h1>
+      <p>Your files stay on this device</p>
+      <button id="reset" class="plain" type="button">Start over</button>
+    </header>
+
+    <main>
+      <section id="deck" aria-label="Your song">
+        <canvas id="wave" role="img" aria-label="Waveforms of the instrumental and your voice"></canvas>
+
+        <div class="lane" data-lane="instrumental">
+          <label class="drop">
+            <input id="file-instrumental" type="file" accept="audio/*" />
+            <strong>Add the instrumental</strong>
+            <span>Drop a file here, or tap to choose</span>
+          </label>
+          <div class="chip">
+            <b>Instrumental</b><span class="name"></span>
+            <button class="plain" type="button" data-hide="instrumental">Hide</button>
+            <button class="plain" type="button" data-remove="instrumental">Change</button>
+          </div>
+        </div>
+
+        <div class="lane" data-lane="voice">
+          <label class="drop">
+            <input id="file-voice" type="file" accept="audio/*" />
+            <strong>Add your voice</strong>
+            <span>A file with just your singing</span>
+          </label>
+          <button id="record-first" class="drop" type="button">
+            <strong><i class="dot"></i> Record</strong>
+            <span></span>
+          </button>
+          <div class="chip">
+            <b>Your voice</b><span class="name"></span>
+            <button class="plain" type="button" data-hide="voice">Hide</button>
+            <button class="plain" type="button" data-remove="voice">Change</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="take" class="line" aria-label="Record">
+        <p><b>Record.</b> <span id="take-hint"></span></p>
+        <div class="nudge">
+          <button id="record" type="button"><i class="dot"></i> <span></span></button>
+          <button id="undo-take" type="button">Undo last take</button>
+        </div>
+      </section>
+
+      <section id="pitch" class="line" aria-label="Song pitch">
+        <p><b>Song pitch.</b> <span>Lower it if the high notes are hard to reach.</span></p>
+        <div class="nudge">
+          <button id="pitch-down" type="button">Lower</button>
+          <output id="pitch-value">Original</output>
+          <button id="pitch-up" type="button">Higher</button>
+          <button id="save-music" type="button">Save music to sing with</button>
+        </div>
+        <label id="move-voice"><input id="with-voice" type="checkbox" /> Move my recorded voice too, because I sang it in the original pitch</label>
+      </section>
+
+      <section id="timing" class="line" aria-label="Voice timing">
+        <p><b>Line up your voice.</b> <span id="timing-hint">Drag its wave, or nudge it.</span></p>
+        <div class="nudge">
+          <button id="earlier" type="button">Earlier</button>
+          <output id="offset">0.00 s</output>
+          <button id="later" type="button">Later</button>
+        </div>
+      </section>
+
+      <section id="cut" class="line" aria-label="Cut the song">
+        <p><b>Cut the song.</b> <span id="cut-hint"></span></p>
+        <div class="nudge">
+          <button id="cut-start" type="button">Start here</button>
+          <button id="cut-end" type="button">End here</button>
+          <button id="cut-voice" type="button">Fit to my voice</button>
+          <button id="cut-clear" type="button">Full song</button>
+        </div>
+      </section>
+
+      <section id="transport" aria-label="Playback">
+        <button id="play" type="button" aria-label="Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4l13 8-13 8z" /></svg>
+        </button>
+        <input id="position" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position in the song" />
+        <output id="time">0:00</output>
+        <fieldset id="listen" class="switch">
+          <legend class="hidden">Listen to</legend>
+          <label><input type="radio" name="listen" value="raw" /><span>Before</span></label>
+          <label><input type="radio" name="listen" value="mix" checked /><span>After</span></label>
+        </fieldset>
+      </section>
+
+      <section id="volumes" aria-label="Volume">
+        <div class="control">
+          <label for="music-volume">Instrumental volume</label>
+          <input id="music-volume" type="range" min="0" max="100" value="50" />
+          <p><span>Silent</span><span>Normal</span><span>Louder</span></p>
+        </div>
+        <div class="control">
+          <label for="voice-volume">Your voice volume</label>
+          <input id="voice-volume" type="range" min="0" max="100" value="50" />
+          <p><span>Silent</span><span>Normal</span><span>Louder</span></p>
+        </div>
+      </section>
+
+      <section id="recording" aria-label="Recording">
+        <p id="recording-status" role="status"></p>
+        <button id="stop" class="main" type="button">Stop</button>
+      </section>
+
+      <section id="controls" aria-label="Adjust the mix">
+        <div class="control">
+          <label for="room">Lower music as you sing</label>
+          <input id="room" type="range" min="0" max="100" value="50" />
+          <p><span>Off</span><span>A lot</span></p>
+        </div>
+        <div class="control">
+          <label for="tuning">Autotune</label>
+          <input id="tuning" type="range" min="0" max="100" value="50" />
+          <p><span>Off</span><span>Natural</span><span>Strong</span></p>
+        </div>
+        <div class="control">
+          <label for="reverb">Reverb</label>
+          <input id="reverb" type="range" min="0" max="100" value="50" />
+          <p><span>Dry</span><span>Spacious</span></p>
+        </div>
+        <div id="scope" class="row">
+          <fieldset class="switch">
+            <legend>Autotune</legend>
+            <label><input type="radio" name="scope" value="song" checked /><span>Whole song</span></label>
+            <label><input type="radio" name="scope" value="parts" /><span>Chosen parts</span></label>
+          </fieldset>
+          <span id="parts-hint"></span>
+          <button id="add-part" type="button">Add part at playhead</button>
+          <ul id="parts" aria-label="Tuned parts"></ul>
+        </div>
+        <div class="key row">
+          <label for="key">Song key</label>
+          <select id="key"></select>
+          <span id="key-hint"></span>
+        </div>
+      </section>
+
+      <section id="action">
+        <button id="mix" class="main" type="button">Mix my song</button>
+        <div id="progress" role="progressbar" aria-label="Mixing" aria-valuemin="0" aria-valuemax="100">
+          <i></i><span aria-live="polite"></span>
+        </div>
+        <button id="download" class="main" type="button">Download song</button>
+        <p id="raw-hint">Play uses your raw files for now. Mix your song to hear the autotune, the reverb and your voice in front.</p>
+        <p id="note" role="status"></p>
+      </section>
+    </main>
+
+  </body>
+</html>
